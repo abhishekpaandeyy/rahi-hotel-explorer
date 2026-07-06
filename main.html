@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rahi — Hotel Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+:root{
+  --ink:#14192b; --ink-soft:#1f2a44; --ink-line:#2c3958;
+  --ivory:#fbf6ec; --paper:#f2ecda; --paper-line:#ded4b4;
+  --marigold:#f2a93b; --marigold-deep:#c9791a; --ember:#c13b45;
+  --slate:#363c48; --slate-soft:#6b7080; --gold-line:#b8901f;
+  --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',sans-serif; --font-mono:'IBM Plex Mono',monospace;
+  --radius-sm:4px; --radius-md:10px; --container:1180px;
+  --shadow-card:0 1px 0 rgba(20,25,43,.05),0 12px 24px -18px rgba(20,25,43,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--slate);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+button,input,select{font-family:inherit}
+:focus-visible{outline:2px solid var(--marigold-deep);outline-offset:2px}
+.rahi-app{min-height:100vh;display:flex;flex-direction:column}
+.container{width:100%;max-width:var(--container);margin:0 auto;padding:0 28px}
+@media(max-width:640px){.container{padding:0 18px}}
+.rahi-header{background:var(--ink);color:var(--ivory)}
+.rahi-header__inner{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.rahi-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:22px;font-weight:600}
+.rahi-logo__tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--marigold);margin-left:6px;border:1px dashed var(--marigold);padding:3px 7px;border-radius:3px}
+.rahi-header__meta{font-family:var(--font-mono);font-size:12px;color:rgba(251,246,236,.6);display:none}
+@media(min-width:720px){.rahi-header__meta{display:block}}
+.hero{background:var(--ink);color:var(--ivory);padding:44px 0 0}
+.boarding-pass{background:var(--ink-soft);border:1px solid var(--ink-line);border-radius:var(--radius-md);display:grid;grid-template-columns:1fr auto;overflow:hidden}
+.boarding-pass__main{padding:34px 36px 30px}
+.boarding-pass__eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--marigold);margin:0 0 14px}
+.boarding-pass__title{font-family:var(--font-display);font-weight:600;font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:0 0 14px;max-width:16ch}
+.boarding-pass__subtitle{font-size:15px;color:rgba(251,246,236,.72);max-width:46ch;line-height:1.6;margin:0 0 26px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap}
+.search-row input[type="text"]{flex:1 1 260px;background:var(--ivory);border:none;border-radius:var(--radius-sm);padding:13px 16px;font-size:15px;color:var(--ink)}
+.btn-punch{background:var(--marigold);color:var(--ink);border:none;border-radius:var(--radius-sm);padding:13px 22px;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,transform .1s}
+.btn-punch:hover{background:var(--marigold-deep);color:var(--ivory)}
+.btn-punch:active{transform:scale(.97)}
+.city-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.city-chip{font-family:var(--font-mono);font-size:12px;background:transparent;border:1px solid var(--ink-line);color:rgba(251,246,236,.75);padding:6px 12px;border-radius:999px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.city-chip:hover{border-color:var(--marigold);color:var(--marigold)}
+.city-chip.is-active{background:var(--marigold);border-color:var(--marigold);color:var(--ink)}
+.boarding-pass__stub{border-left:2px dashed var(--ink-line);padding:34px 26px;display:flex;flex-direction:column;justify-content:space-between;min-width:190px;background:rgba(0,0,0,.12)}
+.stub-row+.stub-row{margin-top:18px}
+.stub-row__label{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(251,246,236,.5);margin:0 0 4px}
+.stub-row__value{font-family:var(--font-mono);font-size:20px;font-weight:500;color:var(--ivory)}
+.stub-barcode{display:flex;gap:3px;align-items:flex-end;height:34px;margin-top:10px}
+.stub-barcode span{display:block;width:3px;background:var(--marigold);opacity:.85}
+@media(max-width:780px){.boarding-pass{grid-template-columns:1fr}.boarding-pass__stub{border-left:none;border-top:2px dashed var(--ink-line);flex-direction:row;justify-content:space-between;align-items:flex-end}.stub-row+.stub-row{margin-top:0}}
+.hero-perforation{height:18px;background-image:radial-gradient(circle at 9px 0,var(--ivory) 7px,transparent 7.5px);background-size:20px 18px;background-repeat:repeat-x;margin-top:30px}
+.filter-bar{background:var(--paper);border-bottom:1px solid var(--paper-line);padding:18px 0}
+.filter-bar__row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.filter-field{display:flex;flex-direction:column;gap:6px}
+.filter-field label{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate-soft)}
+.filter-field select,.filter-field input{border:1px solid var(--paper-line);background:var(--ivory);border-radius:var(--radius-sm);padding:9px 11px;font-size:13.5px;color:var(--ink);min-width:130px}
+.filter-field--price{flex-direction:row;align-items:center;gap:8px}
+.filter-field--price input{width:90px;min-width:0}
+.filter-reset{background:none;border:1px solid var(--slate-soft);color:var(--slate);border-radius:var(--radius-sm);padding:9px 14px;font-size:13px;cursor:pointer;height:fit-content}
+.filter-reset:hover{border-color:var(--ember);color:var(--ember)}
+.filter-count{margin-left:auto;font-family:var(--font-mono);font-size:12.5px;color:var(--slate-soft);align-self:center}
+.results{flex:1;padding:32px 0 60px}
+.results-grid,.skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px 22px}
+.tag-card{position:relative;background:var(--ivory);border:1px solid var(--paper-line);border-radius:var(--radius-md);overflow:visible;cursor:pointer;box-shadow:var(--shadow-card);transition:transform .18s,box-shadow .18s;padding-top:10px}
+.tag-card:hover{transform:translateY(-4px);box-shadow:0 1px 0 rgba(20,25,43,.06),0 20px 30px -18px rgba(20,25,43,.45)}
+.tag-card__hole{position:absolute;top:-8px;left:22px;width:16px;height:16px;border-radius:50%;background:var(--ivory);border:2px solid var(--gold-line);z-index:3}
+.tag-card__media{position:relative;margin:0 8px;border-radius:6px;overflow:hidden;aspect-ratio:4/3;background:var(--paper)}
+.tag-card__media img{width:100%;height:100%;object-fit:cover}
+.tag-card__price{position:absolute;left:10px;bottom:10px;background:var(--ink);color:var(--ivory);font-family:var(--font-mono);font-size:12.5px;padding:5px 9px;border-radius:3px}
+.tag-card__price small{color:rgba(251,246,236,.6);font-size:10px}
+.stamp{position:absolute;top:-14px;right:6px;width:58px;height:58px;border-radius:50%;border:2px dashed currentColor;display:flex;align-items:center;justify-content:center;flex-direction:column;transform:rotate(9deg);font-family:var(--font-mono);background:var(--ivory);z-index:3}
+.stamp span:first-child{font-size:13px;font-weight:600;line-height:1}
+.stamp span:last-child{font-size:8px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.stamp--high{color:var(--marigold-deep)} .stamp--mid{color:var(--slate)} .stamp--low{color:var(--ember)}
+.tag-card__perforation{height:14px;margin:0 8px;background-image:radial-gradient(circle at 7px 0,var(--ivory) 5.5px,transparent 6px);background-size:16px 14px;background-repeat:repeat-x;border-bottom:1px dashed var(--paper-line)}
+.tag-card__body{padding:12px 16px 18px}
+.tag-card__location{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--marigold-deep);margin:0 0 6px}
+.tag-card__name{font-family:var(--font-display);font-size:19px;font-weight:600;color:var(--ink);margin:0 0 8px;line-height:1.25}
+.tag-card__desc{font-size:12.5px;color:var(--slate-soft);line-height:1.5;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.state-block{text-align:center;padding:70px 20px;color:var(--slate-soft)}
+.state-block__title{font-family:var(--font-display);font-size:22px;color:var(--ink);margin:14px 0 6px}
+.state-block__body{font-size:14px;max-width:40ch;margin:0 auto}
+.skeleton-card{border-radius:var(--radius-md);overflow:hidden;background:var(--ivory);border:1px solid var(--paper-line)}
+.skeleton-card__media{aspect-ratio:4/3;margin:10px 8px 0;border-radius:6px;background:linear-gradient(100deg,var(--paper) 30%,#fff 50%,var(--paper) 70%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+.skeleton-line{height:10px;border-radius:4px;margin:14px 16px 0;background:var(--paper)}
+.skeleton-line--short{width:40%}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:40px;font-family:var(--font-mono)}
+.pagination button{background:var(--ink);color:var(--ivory);border:none;border-radius:var(--radius-sm);padding:9px 16px;font-size:13px;cursor:pointer}
+.pagination button:disabled{opacity:.35;cursor:not-allowed}
+.pagination span{font-size:13px;color:var(--slate-soft)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,25,43,.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 18px;overflow-y:auto;z-index:50}
+.modal-card{background:var(--ivory);border-radius:var(--radius-md);max-width:760px;width:100%;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.modal-close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(20,25,43,.55);color:var(--ivory);font-size:16px;cursor:pointer;z-index:5}
+.modal-gallery{position:relative;aspect-ratio:16/9;background:var(--paper)}
+.modal-gallery img{width:100%;height:100%;object-fit:cover}
+.modal-gallery__nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(20,25,43,.5);color:var(--ivory);border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+.modal-gallery__nav--prev{left:12px} .modal-gallery__nav--next{right:12px}
+.modal-gallery__dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.modal-gallery__dots span{width:6px;height:6px;border-radius:50%;background:rgba(251,246,236,.5)}
+.modal-gallery__dots span.is-active{background:var(--marigold)}
+.modal-body{padding:26px 30px 30px}
+.modal-body__top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:8px}
+.modal-body__location{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--marigold-deep);margin:0 0 6px}
+.modal-body__name{font-family:var(--font-display);font-size:28px;font-weight:600;color:var(--ink);margin:0}
+.modal-body__price{font-family:var(--font-mono);text-align:right;white-space:nowrap}
+.modal-body__price strong{display:block;font-size:22px;color:var(--ink)}
+.modal-body__price small{color:var(--slate-soft);font-size:11px}
+.modal-body__desc{font-size:14.5px;line-height:1.7;color:var(--slate);margin:18px 0 24px}
+.modal-perforation{height:16px;margin:0 -30px 20px;background-image:radial-gradient(circle at 8px 0,var(--paper) 6px,transparent 6.5px);background-size:18px 16px;background-repeat:repeat-x;border-bottom:1px dashed var(--paper-line)}
+.modal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal-note{font-size:12px;color:var(--slate-soft);max-width:40ch}
+.rahi-footer{background:var(--ink);color:rgba(251,246,236,.6);padding:26px 0;font-size:12.5px}
+.rahi-footer__inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.rahi-footer a{color:var(--marigold);text-decoration:none}
+.rahi-footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useCallback } = React;
+
+const BASE_URL = 'https://demohotelsapi.pythonanywhere.com/hotels/';
+const CITIES = ['Ahmedabad','Bengaluru','Chennai','Delhi','Goa','Gurgaon','Hyderabad','Jaipur','Kolkata','Mumbai','Noida','Pune'];
+const SORT_OPTIONS = [
+  { value: '', label: 'Recommended' },
+  { value: '-rating', label: 'Rating: high to low' },
+  { value: 'rating', label: 'Rating: low to high' },
+  { value: 'price', label: 'Price: low to high' },
+  { value: '-price', label: 'Price: high to low' },
+  { value: 'name', label: 'Name: A to Z' },
+];
+const PAGE_SIZE = 12;
+const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+function buildQuery(params) {
+  const s = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') s.set(k, v); });
+  const qs = s.toString();
+  return qs ? `?${qs}` : '';
+}
+
+async function fetchHotels(params) {
+  const res = await fetch(`${BASE_URL}${buildQuery(params)}`);
+  if (!res.ok) throw new Error(`Hotel Search API responded with ${res.status}`);
+  const json = await res.json();
+  return { hotels: json.data || [], count: json.count || 0 };
+}
+
+function useHotels() {
+  const DEFAULTS = { search: '', location: '', minPrice: '', maxPrice: '', minRating: '', orderBy: '' };
+  const [filters, setFiltersState] = useState(DEFAULTS);
+  const [page, setPage] = useState(0);
+  const [hotels, setHotels] = useState([]);
+  const [count, setCount] = useState(0);
+  const [status, setStatus] = useState('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const load = useCallback(async (f, p) => {
+    setStatus('loading'); setErrorMessage('');
+    try {
+      const { hotels: data, count: total } = await fetchHotels({
+        search: f.search || undefined,
+        location: f.location || undefined,
+        min_price: f.minPrice || undefined,
+        max_price: f.maxPrice || undefined,
+        min_rating: f.minRating || undefined,
+        order_by: f.orderBy || undefined,
+        limit: PAGE_SIZE,
+        skip: p * PAGE_SIZE,
+      });
+      setHotels(data); setCount(total); setStatus('ready');
+    } catch (err) {
+      setErrorMessage(err.message || 'Something went wrong while reaching the API.');
+      setStatus('error');
+    }
+  }, []);
+
+  useEffect(() => { load(filters, page); }, [filters, page, load]);
+
+  const setFilters = (updates) => { setPage(0); setFiltersState((prev) => ({ ...prev, ...updates })); };
+  const resetFilters = () => { setPage(0); setFiltersState(DEFAULTS); };
+  const retry = () => load(filters, page);
+
+  return { hotels, count, status, errorMessage, filters, setFilters, resetFilters, page, setPage, retry };
+}
+
+function Header() {
+  return (
+    <header className="rahi-header">
+      <div className="container rahi-header__inner">
+        <div className="rahi-logo">
+          <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="12" fill="#F2A93B" />
+            <path d="M32 16 L38 30 L32 48 L26 30 Z" fill="#14192B" />
+          </svg>
+          Rahi
+          <span className="rahi-logo__tag">Hotel explorer</span>
+        </div>
+        <div className="rahi-header__meta">Live data · Hotel Search API</div>
+      </div>
+    </header>
+  );
+}
+
+function Hero({ filters, onSearch, onCityToggle, resultCount, status }) {
+  const [term, setTerm] = useState(filters.search);
+  const submit = (e) => { e.preventDefault(); onSearch(term); };
+  return (
+    <section className="hero">
+      <div className="container">
+        <div className="boarding-pass">
+          <div className="boarding-pass__main">
+            <p className="boarding-pass__eyebrow">Boarding pass · one way to anywhere</p>
+            <h1 className="boarding-pass__title">Find your next stay, city by city.</h1>
+            <p className="boarding-pass__subtitle">
+              Rahi searches live listings across India — compare price, rating and location, then pick a card to see the full itinerary.
+            </p>
+            <form className="search-row" onSubmit={submit}>
+              <input type="text" placeholder="Search by hotel name or city, e.g. Jaipur" value={term} onChange={(e) => setTerm(e.target.value)} aria-label="Search hotels" />
+              <button className="btn-punch" type="submit">Search</button>
+            </form>
+            <div className="city-chips">
+              {CITIES.map((city) => (
+                <button key={city} type="button" className={`city-chip${filters.location === city ? ' is-active' : ''}`} onClick={() => onCityToggle(city)}>
+                  {city}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="boarding-pass__stub">
+            <div className="stub-row">
+              <p className="stub-row__label">Route</p>
+              <p className="stub-row__value">IN → ANY</p>
+            </div>
+            <div className="stub-row">
+              <p className="stub-row__label">Matches</p>
+              <p className="stub-row__value">{status === 'loading' ? '…' : resultCount}</p>
+            </div>
+            <div className="stub-barcode" aria-hidden="true">
+              {Array.from({ length: 22 }).map((_, i) => <span key={i} style={{ height: `${8 + ((i * 7) % 26)}px` }} />)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="hero-perforation" aria-hidden="true" />
+    </section>
+  );
+}
+
+function FilterBar({ filters, onChange, onReset, count, status }) {
+  return (
+    <div className="filter-bar">
+      <div className="container filter-bar__row">
+        <div className="filter-field filter-field--price">
+          <label htmlFor="min_price">Price range (INR)</label>
+          <input id="min_price" type="number" min="0" placeholder="Min" value={filters.minPrice} onChange={(e) => onChange({ minPrice: e.target.value })} />
+          <span aria-hidden="true">–</span>
+          <input type="number" min="0" placeholder="Max" value={filters.maxPrice} onChange={(e) => onChange({ maxPrice: e.target.value })} />
+        </div>
+        <div className="filter-field">
+          <label htmlFor="min_rating">Minimum rating</label>
+          <select id="min_rating" value={filters.minRating} onChange={(e) => onChange({ minRating: e.target.value })}>
+            <option value="">Any rating</option>
+            <option value="4.5">4.5 and up</option>
+            <option value="4">4.0 and up</option>
+            <option value="3">3.0 and up</option>
+            <option value="2">2.0 and up</option>
+          </select>
+        </div>
+        <div className="filter-field">
+          <label htmlFor="order_by">Sort by</label>
+          <select id="order_by" value={filters.orderBy} onChange={(e) => onChange({ orderBy: e.target.value })}>
+            {SORT_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+          </select>
+        </div>
+        <button type="button" className="filter-reset" onClick={onReset}>Reset filters</button>
+        <span className="filter-count">{status === 'ready' ? `${count} ${count === 1 ? 'stay' : 'stays'} found` : '\u00A0'}</span>
+      </div>
+    </div>
+  );
+}
+
+function RatingStamp({ rating }) {
+  const value = Number(rating);
+  const tier = value >= 4 ? 'high' : value >= 3 ? 'mid' : 'low';
+  return (
+    <div className={`stamp stamp--${tier}`} aria-label={`Rated ${value.toFixed(1)} out of 5`}>
+      <span>{value.toFixed(1)}</span>
+      <span>rated</span>
+    </div>
+  );
+}
+
+function HotelCard({ hotel, onOpen }) {
+  return (
+    <article className="tag-card" onClick={() => onOpen(hotel)} role="button" tabIndex={0}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpen(hotel)}>
+      <span className="tag-card__hole" aria-hidden="true" />
+      <RatingStamp rating={hotel.rating} />
+      <div className="tag-card__media">
+        <img src={hotel.thumbnail} alt={hotel.name} loading="lazy" />
+        <span className="tag-card__price">{currency.format(Number(hotel.price))}<small> / night</small></span>
+      </div>
+      <div className="tag-card__perforation" aria-hidden="true" />
+      <div className="tag-card__body">
+        <p className="tag-card__location">{hotel.location}</p>
+        <h3 className="tag-card__name">{hotel.name}</h3>
+        <p className="tag-card__desc">{hotel.description}</p>
+      </div>
+    </article>
+  );
+}
+
+function LoadingGrid() {
+  return (
+    <div className="skeleton-grid" aria-busy="true" aria-label="Loading hotels">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div className="skeleton-card" key={i}>
+          <div className="skeleton-card__media" />
+          <div className="skeleton-line" />
+          <div className="skeleton-line skeleton-line--short" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmptyState({ onReset }) {
+  return (
+    <div className="state-block">
+      <div style={{ fontSize: 34 }} aria-hidden="true">✈</div>
+      <h2 className="state-block__title">No stays match this itinerary</h2>
+      <p className="state-block__body">Try widening the price range, clearing the rating filter, or searching a different city.</p>
+      <button type="button" className="btn-punch" style={{ marginTop: 18 }} onClick={onReset}>Reset filters</button>
+    </div>
+  );
+}
+
+function ErrorState({ message, onRetry }) {
+  return (
+    <div className="state-block">
+      <h2 className="state-block__title">The API didn't check in</h2>
+      <p className="state-block__body">{message}</p>
+      <button type="button" className="btn-punch" style={{ marginTop: 18 }} onClick={onRetry}>Try again</button>
+    </div>
+  );
+}
+
+function Pagination({ page, count, onPageChange }) {
+  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const current = page + 1;
+  return (
+    <div className="pagination">
+      <button type="button" onClick={() => onPageChange(page - 1)} disabled={page === 0}>← Previous</button>
+      <span>Page {current} of {totalPages}</span>
+      <button type="button" onClick={() => onPageChange(page + 1)} disabled={current >= totalPages}>Next →</button>
+    </div>
+  );
+}
+
+function HotelModal({ hotel, onClose }) {
+  const photos = hotel.photos && hotel.photos.length ? hotel.photos : [hotel.thumbnail];
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    setIndex(0);
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [hotel, onClose]);
+
+  const next = () => setIndex((i) => (i + 1) % photos.length);
+  const prev = () => setIndex((i) => (i - 1 + photos.length) % photos.length);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+        <div className="modal-gallery">
+          <img src={photos[index]} alt={`${hotel.name} photo ${index + 1}`} />
+          {photos.length > 1 && (
+            <>
+              <button className="modal-gallery__nav modal-gallery__nav--prev" onClick={prev} aria-label="Previous photo">←</button>
+              <button className="modal-gallery__nav modal-gallery__nav--next" onClick={next} aria-label="Next photo">→</button>
+              <div className="modal-gallery__dots">
+                {photos.map((_, i) => <span key={i} className={i === index ? 'is-active' : ''} />)}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="modal-body">
+          <div className="modal-body__top">
+            <div>
+              <p className="modal-body__location">{hotel.location}</p>
+              <h2 className="modal-body__name">{hotel.name}</h2>
+            </div>
+            <div className="modal-body__price">
+              <strong>{currency.format(Number(hotel.price))}</strong>
+              <small>per night · {Number(hotel.rating).toFixed(1)} rated</small>
+            </div>
+          </div>
+          <p className="modal-body__desc">{hotel.description}</p>
+          <div className="modal-perforation" aria-hidden="true" />
+          <div className="modal-footer">
+            <p className="modal-note">This is a demo booking flow built for the Hotel Search API assignment — no reservation is actually made.</p>
+            <button type="button" className="btn-punch" onClick={onClose}>Reserve this stay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const { hotels, count, status, errorMessage, filters, setFilters, resetFilters, page, setPage, retry } = useHotels();
+  const [activeHotel, setActiveHotel] = useState(null);
+
+  const handleCityToggle = (city) => setFilters({ location: filters.location === city ? '' : city });
+
+  return (
+    <div className="rahi-app">
+      <Header />
+      <Hero filters={filters} onSearch={(term) => setFilters({ search: term })} onCityToggle={handleCityToggle} resultCount={count} status={status} />
+      <FilterBar filters={filters} onChange={setFilters} onReset={resetFilters} count={count} status={status} />
+      <main className="results">
+        <div className="container">
+          {status === 'loading' && <LoadingGrid />}
+          {status === 'error' && <ErrorState message={errorMessage} onRetry={retry} />}
+          {status === 'ready' && hotels.length === 0 && <EmptyState onReset={resetFilters} />}
+          {status === 'ready' && hotels.length > 0 && (
+            <>
+              <div className="results-grid">
+                {hotels.map((hotel) => <HotelCard key={hotel.id} hotel={hotel} onOpen={setActiveHotel} />)}
+              </div>
+              <Pagination page={page} count={count} onPageChange={setPage} />
+            </>
+          )}
+        </div>
+      </main>
+      <footer className="rahi-footer">
+        <div className="container rahi-footer__inner">
+          <span>Rahi · a demo hotel explorer</span>
+          <span>Data from the <a href="https://demohotelsapi.pythonanywhere.com/" target="_blank" rel="noreferrer">Hotel Search API</a></span>
+        </div>
+      </footer>
+      {activeHotel && <HotelModal hotel={activeHotel} onClose={() => setActiveHotel(null)} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

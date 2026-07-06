@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ĀURA — Daily Wellness Elixir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f4;
+    --ink: #1a1714;
+    --soft: #f0ebe0;
+    --gold: #b89a5a;
+    --gold-light: #d4b87a;
+    --muted: #8a7f6e;
+    --border: rgba(184,154,90,0.18);
+    --border-soft: rgba(26,23,20,0.08);
+  }
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–bg);
+color: var(–ink);
+font-family: ‘Jost’, sans-serif;
+font-weight: 300;
+overflow-x: hidden;
+cursor: none;
+}
+
+/* CURSOR */
+.cursor {
+position: fixed;
+width: 6px; height: 6px;
+border-radius: 50%;
+background: var(–gold);
+pointer-events: none;
+z-index: 9999;
+transition: transform 0.2s;
+}
+.cursor-ring {
+position: fixed;
+width: 32px; height: 32px;
+border: 1px solid var(–gold);
+border-radius: 50%;
+pointer-events: none;
+z-index: 9998;
+opacity: 0.45;
+}
+
+/* LOADER */
+.loader {
+position: fixed; inset: 0;
+background: var(–ink);
+z-index: 1000;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 32px;
+transition: opacity 1s ease, visibility 1s ease;
+}
+.loader.hidden { opacity: 0; visibility: hidden; }
+.loader-logo {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: 52px;
+letter-spacing: 0.5em;
+color: #faf8f4;
+}
+.loader-bar {
+width: 120px; height: 1px;
+background: rgba(255,255,255,0.1);
+position: relative; overflow: hidden;
+}
+.loader-bar::after {
+content: ‘’;
+position: absolute;
+top: 0; left: -100%; width: 100%; height: 100%;
+background: var(–gold-light);
+animation: loadBar 2.2s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+@keyframes loadBar { to { left: 0; } }
+.loader-sub {
+font-size: 10px;
+letter-spacing: 0.6em;
+text-transform: uppercase;
+color: rgba(255,255,255,0.3);
+}
+
+/* NAV */
+nav {
+position: fixed;
+top: 0; left: 0; right: 0;
+z-index: 100;
+padding: 36px 64px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+transition: background 0.5s, padding 0.4s, border-color 0.4s;
+border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+padding: 20px 64px;
+background: rgba(250,248,244,0.92);
+backdrop-filter: blur(16px);
+border-color: var(–border-soft);
+}
+.nav-logo {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: 22px;
+letter-spacing: 0.55em;
+color: var(–ink);
+text-decoration: none;
+}
+.nav-links { display: flex; gap: 48px; list-style: none; }
+.nav-links a {
+font-size: 10px;
+letter-spacing: 0.45em;
+text-transform: uppercase;
+color: var(–muted);
+text-decoration: none;
+transition: color 0.3s;
+}
+.nav-links a:hover { color: var(–ink); }
+.nav-cta {
+font-size: 10px;
+letter-spacing: 0.4em;
+text-transform: uppercase;
+color: var(–bg);
+background: var(–ink);
+padding: 12px 28px;
+text-decoration: none;
+transition: background 0.3s;
+}
+.nav-cta:hover { background: var(–gold); }
+
+/* HERO */
+.hero {
+min-height: 100vh;
+display: grid;
+grid-template-columns: 1fr 1fr;
+padding-top: 100px;
+}
+.hero-left {
+display: flex;
+flex-direction: column;
+justify-content: center;
+padding: 80px 64px 80px 64px;
+}
+.hero-eyebrow {
+font-size: 10px;
+letter-spacing: 0.6em;
+text-transform: uppercase;
+color: var(–gold);
+margin-bottom: 40px;
+animation: fadeUp 1s 2.6s ease both;
+}
+.hero-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: clamp(56px, 6.5vw, 100px);
+line-height: 1.05;
+letter-spacing: 0.02em;
+animation: fadeUp 1s 2.8s ease both;
+}
+.hero-title em {
+font-style: italic;
+color: var(–gold);
+}
+.hero-divider {
+width: 40px; height: 1px;
+background: var(–gold);
+margin: 40px 0;
+animation: fadeUp 1s 3s ease both;
+}
+.hero-desc {
+font-size: 15px;
+line-height: 1.9;
+color: var(–muted);
+max-width: 360px;
+animation: fadeUp 1s 3.1s ease both;
+}
+.hero-actions {
+margin-top: 48px;
+display: flex;
+align-items: center;
+gap: 36px;
+animation: fadeUp 1s 3.2s ease both;
+}
+.btn-primary {
+font-size: 10px;
+letter-spacing: 0.45em;
+text-transform: uppercase;
+color: var(–bg);
+background: var(–ink);
+padding: 16px 36px;
+text-decoration: none;
+transition: background 0.3s;
+display: inline-block;
+}
+.btn-primary:hover { background: var(–gold); }
+.btn-text {
+font-size: 10px;
+letter-spacing: 0.35em;
+text-transform: uppercase;
+color: var(–muted);
+text-decoration: none;
+transition: color 0.3s;
+position: relative;
+}
+.btn-text::after {
+content: ‘’;
+position: absolute;
+bottom: -3px; left: 0;
+width: 0; height: 1px;
+background: var(–ink);
+transition: width 0.3s;
+}
+.btn-text:hover { color: var(–ink); }
+.btn-text:hover::after { width: 100%; }
+
+.hero-right {
+position: relative;
+background: var(–soft);
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+}
+.hero-right::before {
+content: ‘’;
+position: absolute;
+width: 340px; height: 340px;
+border-radius: 50%;
+border: 1px solid var(–border);
+}
+.hero-right::after {
+content: ‘’;
+position: absolute;
+width: 480px; height: 480px;
+border-radius: 50%;
+border: 1px solid rgba(184,154,90,0.08);
+}
+
+/* CSS Bottle */
+.product-stage {
+position: relative;
+z-index: 2;
+animation: floatSoft 7s ease-in-out infinite, fadeIn 1s 2.5s ease both;
+opacity: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+@keyframes floatSoft {
+0%,100% { transform: translateY(0); }
+50% { transform: translateY(-14px); }
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+.bottle-wrap { position: relative; }
+.b-cap {
+width: 36px; height: 14px;
+background: var(–ink);
+border-radius: 3px 3px 0 0;
+margin: 0 auto;
+}
+.b-neck {
+width: 22px; height: 28px;
+background: linear-gradient(to right, #e8e0d0, #f0e8d8, #e8e0d0);
+border: 1px solid rgba(184,154,90,0.25);
+margin: 0 auto;
+}
+.b-shoulder {
+width: 22px; height: 0;
+border-left: 22px solid transparent;
+border-right: 22px solid transparent;
+border-bottom: 18px solid #ede5d4;
+margin: 0 auto;
+filter: drop-shadow(0 0 1px rgba(184,154,90,0.2));
+}
+.b-body {
+width: 88px; height: 210px;
+background: linear-gradient(160deg, #ede8de 0%, #f5f0e6 40%, #e8e2d4 100%);
+border-radius: 2px 2px 12px 12px;
+border: 1px solid rgba(184,154,90,0.2);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 0;
+position: relative;
+overflow: hidden;
+}
+.b-body::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 8px; bottom: 0; width: 8px;
+background: rgba(255,255,255,0.5);
+border-radius: 4px;
+}
+.b-label-area {
+text-align: center;
+padding: 0 8px;
+}
+.b-label-brand {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: 18px;
+letter-spacing: 0.55em;
+color: var(–ink);
+}
+.b-label-line {
+width: 40px; height: 1px;
+background: var(–gold);
+margin: 8px auto;
+opacity: 0.6;
+}
+.b-label-sub {
+font-family: ‘Jost’, sans-serif;
+font-size: 6px;
+letter-spacing: 0.4em;
+text-transform: uppercase;
+color: var(–muted);
+}
+.b-label-vol {
+font-size: 6px;
+letter-spacing: 0.3em;
+color: rgba(138,127,110,0.6);
+margin-top: 10px;
+}
+
+.product-shadow {
+width: 60px; height: 10px;
+background: radial-gradient(ellipse, rgba(26,23,20,0.12), transparent);
+border-radius: 50%;
+margin-top: 20px;
+}
+
+/* MARQUEE */
+.marquee-wrap {
+overflow: hidden;
+padding: 20px 0;
+border-top: 1px solid var(–border-soft);
+border-bottom: 1px solid var(–border-soft);
+}
+.marquee-track {
+display: flex;
+white-space: nowrap;
+animation: marquee 20s linear infinite;
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-item {
+display: flex;
+align-items: center;
+gap: 40px;
+padding: 0 40px;
+font-size: 10px;
+letter-spacing: 0.5em;
+text-transform: uppercase;
+color: var(–muted);
+}
+.marquee-dot {
+width: 3px; height: 3px;
+border-radius: 50%;
+background: var(–gold);
+flex-shrink: 0;
+}
+.marquee-item.gold-text { color: var(–gold); }
+
+/* INTRO STATEMENT */
+.section-statement {
+padding: 140px 64px;
+display: flex;
+align-items: flex-end;
+gap: 80px;
+border-bottom: 1px solid var(–border-soft);
+}
+.statement-label {
+writing-mode: vertical-rl;
+text-orientation: mixed;
+transform: rotate(180deg);
+font-size: 10px;
+letter-spacing: 0.5em;
+text-transform: uppercase;
+color: var(–gold);
+flex-shrink: 0;
+}
+.statement-text {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: clamp(32px, 4vw, 58px);
+line-height: 1.25;
+max-width: 820px;
+color: var(–ink);
+}
+.statement-text em { font-style: italic; color: var(–gold); }
+
+/* ABOUT */
+.section-about {
+display: grid;
+grid-template-columns: 1fr 1fr;
+border-bottom: 1px solid var(–border-soft);
+}
+.about-left {
+padding: 120px 64px;
+border-right: 1px solid var(–border-soft);
+}
+.section-tag {
+font-size: 10px;
+letter-spacing: 0.55em;
+text-transform: uppercase;
+color: var(–gold);
+margin-bottom: 28px;
+display: block;
+}
+.section-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: clamp(38px, 4.5vw, 68px);
+line-height: 1.1;
+}
+.section-title em { font-style: italic; color: var(–gold); }
+.section-body {
+font-size: 15px;
+line-height: 1.9;
+color: var(–muted);
+margin-top: 28px;
+max-width: 400px;
+}
+.stat-row {
+display: flex;
+gap: 48px;
+margin-top: 56px;
+padding-top: 40px;
+border-top: 1px solid var(–border-soft);
+}
+.stat-num {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: 48px;
+color: var(–ink);
+line-height: 1;
+}
+.stat-label {
+font-size: 10px;
+letter-spacing: 0.4em;
+text-transform: uppercase;
+color: var(–muted);
+margin-top: 6px;
+}
+
+.about-right {
+padding: 120px 64px;
+background: var(–soft);
+display: flex;
+flex-direction: column;
+justify-content: center;
+gap: 32px;
+}
+.ingredient-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 24px 0;
+border-bottom: 1px solid var(–border-soft);
+transition: opacity 0.3s;
+}
+.ingredient-row:hover .ingr-name { color: var(–gold); }
+.ingr-origin {
+font-size: 9px;
+letter-spacing: 0.5em;
+text-transform: uppercase;
+color: var(–gold);
+min-width: 80px;
+}
+.ingr-name {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 22px;
+font-weight: 300;
+color: var(–ink);
+transition: color 0.3s;
+}
+.ingr-benefit {
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 0.05em;
+text-align: right;
+max-width: 140px;
+}
+
+/* PILLARS */
+.section-pillars {
+padding: 120px 64px;
+border-bottom: 1px solid var(–border-soft);
+}
+.pillars-header {
+display: flex;
+align-items: flex-end;
+justify-content: space-between;
+margin-bottom: 80px;
+}
+.pillars-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 1px;
+background: var(–border-soft);
+border: 1px solid var(–border-soft);
+}
+.pillar-card {
+background: var(–bg);
+padding: 48px 32px;
+position: relative;
+overflow: hidden;
+transition: background 0.4s;
+}
+.pillar-card::after {
+content: ‘’;
+position: absolute;
+bottom: 0; left: 0; right: 0;
+height: 2px;
+background: var(–gold);
+transform: scaleX(0);
+transform-origin: left;
+transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.pillar-card:hover { background: var(–soft); }
+.pillar-card:hover::after { transform: scaleX(1); }
+.pillar-num {
+font-size: 10px;
+letter-spacing: 0.4em;
+color: var(–gold);
+opacity: 0.7;
+margin-bottom: 48px;
+}
+.pillar-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: 28px;
+line-height: 1.1;
+margin-bottom: 20px;
+letter-spacing: 0.02em;
+}
+.pillar-desc {
+font-size: 13px;
+line-height: 1.85;
+color: var(–muted);
+}
+
+/* RITUAL */
+.section-ritual {
+display: grid;
+grid-template-columns: 1fr 1fr;
+border-bottom: 1px solid var(–border-soft);
+}
+.ritual-left {
+padding: 140px 64px;
+background: var(–ink);
+color: var(–bg);
+display: flex;
+flex-direction: column;
+justify-content: center;
+}
+.ritual-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: clamp(48px, 5vw, 80px);
+line-height: 1.05;
+color: var(–bg);
+}
+.ritual-title em { font-style: italic; color: var(–gold-light); }
+.ritual-body {
+font-size: 15px;
+line-height: 1.9;
+color: rgba(250,248,244,0.55);
+margin-top: 28px;
+max-width: 360px;
+}
+
+.ritual-right {
+padding: 140px 64px;
+background: var(–soft);
+display: flex;
+flex-direction: column;
+justify-content: center;
+gap: 0;
+}
+.ritual-step {
+display: flex;
+gap: 32px;
+padding: 32px 0;
+border-bottom: 1px solid var(–border-soft);
+align-items: flex-start;
+}
+.ritual-step:first-child { padding-top: 0; }
+.ritual-step:last-child { border-bottom: none; padding-bottom: 0; }
+.step-num {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 32px;
+font-weight: 300;
+color: var(–gold);
+opacity: 0.5;
+line-height: 1;
+min-width: 32px;
+}
+.step-content {}
+.step-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 20px;
+font-weight: 300;
+color: var(–ink);
+margin-bottom: 8px;
+}
+.step-desc {
+font-size: 13px;
+line-height: 1.7;
+color: var(–muted);
+}
+
+/* WAITLIST */
+.section-waitlist {
+padding: 160px 64px;
+text-align: center;
+position: relative;
+}
+.waitlist-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: clamp(52px, 8vw, 120px);
+line-height: 1;
+letter-spacing: 0.03em;
+}
+.waitlist-title em { font-style: italic; color: var(–gold); }
+.waitlist-sub {
+font-size: 14px;
+color: var(–muted);
+margin-top: 24px;
+letter-spacing: 0.05em;
+}
+.waitlist-form {
+display: flex;
+max-width: 440px;
+margin: 56px auto 0;
+border: 1px solid var(–border-soft);
+}
+.waitlist-input {
+flex: 1;
+background: transparent;
+border: none;
+border-right: 1px solid var(–border-soft);
+color: var(–ink);
+font-family: ‘Jost’, sans-serif;
+font-size: 13px;
+letter-spacing: 0.05em;
+padding: 18px 24px;
+outline: none;
+font-weight: 300;
+}
+.waitlist-input::placeholder { color: var(–muted); }
+.waitlist-btn {
+background: var(–ink);
+color: var(–bg);
+border: none;
+font-family: ‘Jost’, sans-serif;
+font-size: 10px;
+letter-spacing: 0.45em;
+text-transform: uppercase;
+padding: 18px 28px;
+cursor: none;
+transition: background 0.3s;
+font-weight: 300;
+}
+.waitlist-btn:hover { background: var(–gold); }
+.waitlist-note {
+margin-top: 18px;
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 0.1em;
+}
+.launch-info {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 24px;
+margin-top: 80px;
+}
+.launch-line { flex: 1; max-width: 80px; height: 1px; background: var(–border-soft); }
+.launch-text {
+font-size: 10px;
+letter-spacing: 0.6em;
+text-transform: uppercase;
+color: var(–muted);
+}
+.launch-year {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 56px;
+font-weight: 300;
+color: var(–ink);
+opacity: 0.2;
+letter-spacing: 0.1em;
+}
+
+/* FOOTER */
+footer {
+border-top: 1px solid var(–border-soft);
+background: var(–soft);
+padding: 80px 64px 48px;
+}
+.footer-top {
+display: grid;
+grid-template-columns: 2fr 1fr 1fr;
+gap: 80px;
+padding-bottom: 64px;
+border-bottom: 1px solid var(–border-soft);
+}
+.footer-brand {
+font-family: ‘Cormorant Garamond’, serif;
+font-weight: 300;
+font-size: 36px;
+letter-spacing: 0.5em;
+color: var(–ink);
+margin-bottom: 16px;
+}
+.footer-tagline {
+font-family: ‘Cormorant Garamond’, serif;
+font-style: italic;
+font-size: 16px;
+color: var(–muted);
+max-width: 260px;
+line-height: 1.7;
+}
+.footer-col-title {
+font-size: 10px;
+letter-spacing: 0.55em;
+text-transform: uppercase;
+color: var(–gold);
+margin-bottom: 24px;
+}
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.footer-links a {
+font-size: 13px;
+color: var(–muted);
+text-decoration: none;
+transition: color 0.3s;
+}
+.footer-links a:hover { color: var(–ink); }
+.footer-bottom {
+padding-top: 40px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.footer-copy { font-size: 11px; color: var(–muted); letter-spacing: 0.08em; }
+.footer-social { display: flex; gap: 28px; }
+.footer-social a {
+font-size: 10px;
+letter-spacing: 0.4em;
+text-transform: uppercase;
+color: var(–muted);
+text-decoration: none;
+transition: color 0.3s;
+}
+.footer-social a:hover { color: var(–gold); }
+
+/* REVEAL */
+.reveal {
+opacity: 0;
+transform: translateY(28px);
+transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+nav { padding: 20px 24px; }
+nav.scrolled { padding: 16px 24px; }
+.nav-links { display: none; }
+.hero { grid-template-columns: 1fr; }
+.hero-right { display: none; }
+.hero-left { padding: 100px 24px 80px; }
+.section-statement { padding: 80px 24px; flex-direction: column; gap: 24px; }
+.statement-label { writing-mode: horizontal-tb; transform: none; }
+.section-about { grid-template-columns: 1fr; }
+.about-left { padding: 80px 24px; border-right: none; border-bottom: 1px solid var(–border-soft); }
+.about-right { padding: 60px 24px; }
+.section-pillars { padding: 80px 24px; }
+.pillars-grid { grid-template-columns: 1fr 1fr; }
+.section-ritual { grid-template-columns: 1fr; }
+.ritual-left, .ritual-right { padding: 80px 24px; }
+.section-waitlist { padding: 100px 24px; }
+.footer-top { grid-template-columns: 1fr; gap: 40px; }
+footer { padding: 60px 24px 40px; }
+.footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+
+<div class="loader" id="loader">
+  <div class="loader-logo">ĀURA</div>
+  <div class="loader-bar"></div>
+  <div class="loader-sub">Preparing your ritual</div>
+</div>
+
+<!-- NAV -->
+
+<nav id="mainNav">
+  <a href="#" class="nav-logo">ĀURA</a>
+  <ul class="nav-links">
+    <li><a href="#about">Origins</a></li>
+    <li><a href="#pillars">Formula</a></li>
+    <li><a href="#ritual">Ritual</a></li>
+  </ul>
+  <a href="#waitlist" class="nav-cta">Early Access</a>
+</nav>
+
+<!-- HERO -->
+
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Wellness Elixir — Est. 2026</p>
+    <h1 class="hero-title">
+      The Art of<br>
+      <em>Daily</em><br>
+      Wellness
+    </h1>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">Rare botanicals. Precise formulation. A single daily ritual that restores clarity, vitality and balance from within.</p>
+    <div class="hero-actions">
+      <a href="#waitlist" class="btn-primary">Reserve Yours</a>
+      <a href="#about" class="btn-text">Our Origins</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="product-stage">
+      <div class="bottle-wrap">
+        <div class="b-cap"></div>
+        <div class="b-neck"></div>
+        <div class="b-shoulder"></div>
+        <div class="b-body">
+          <div class="b-label-area">
+            <div class="b-label-brand">ĀURA</div>
+            <div class="b-label-line"></div>
+            <div class="b-label-sub">Daily Elixir</div>
+            <div class="b-label-vol">100 ml · No. 001</div>
+          </div>
+        </div>
+      </div>
+      <div class="product-shadow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Botanical Purity <span class="marquee-dot"></span></div>
+    <div class="marquee-item gold-text">Ethically Sourced <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Daily Ritual <span class="marquee-dot"></span></div>
+    <div class="marquee-item gold-text">Clinically Considered <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Zero Compromise <span class="marquee-dot"></span></div>
+    <div class="marquee-item gold-text">Ancient Origins <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Modern Precision <span class="marquee-dot"></span></div>
+    <!-- duplicate -->
+    <div class="marquee-item">Botanical Purity <span class="marquee-dot"></span></div>
+    <div class="marquee-item gold-text">Ethically Sourced <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Daily Ritual <span class="marquee-dot"></span></div>
+    <div class="marquee-item gold-text">Clinically Considered <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Zero Compromise <span class="marquee-dot"></span></div>
+    <div class="marquee-item gold-text">Ancient Origins <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Modern Precision <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- STATEMENT -->
+
+<section class="section-statement">
+  <div class="statement-label">Philosophy</div>
+  <p class="statement-text reveal">
+    We believe wellness should be <em>effortless</em> — not overwhelming. ĀURA distils centuries of botanical wisdom into one thoughtful daily drink, so that looking after yourself never feels like a task.
+  </p>
+</section>
+
+<!-- ABOUT -->
+
+<section class="section-about" id="about">
+  <div class="about-left reveal">
+    <span class="section-tag">The Origin</span>
+    <h2 class="section-title">Rooted in<br><em>Nature</em>,<br>Refined by Science</h2>
+    <p class="section-body">Each ĀURA elixir begins with a single question: what does the body truly need? We travel to seven countries to source 23 rare botanicals, working directly with growers who share our obsession with purity.</p>
+    <p class="section-body" style="margin-top:16px;">Every batch is third-party tested, cold-pressed, and bottled without compromise.</p>
+    <div class="stat-row">
+      <div>
+        <div class="stat-num">23</div>
+        <div class="stat-label">Botanicals</div>
+      </div>
+      <div style="width:1px;background:var(--border-soft);"></div>
+      <div>
+        <div class="stat-num">7</div>
+        <div class="stat-label">Countries</div>
+      </div>
+      <div style="width:1px;background:var(--border-soft);"></div>
+      <div>
+        <div class="stat-num">0</div>
+        <div class="stat-label">Additives</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right reveal" style="transition-delay:0.15s">
+    <div style="margin-bottom:8px;">
+      <span class="section-tag">Key Ingredients</span>
+    </div>
+    <div class="ingredient-row">
+      <div class="ingr-origin">Nepal</div>
+      <div class="ingr-name">Rhodiola</div>
+      <div class="ingr-benefit">Stress resilience</div>
+    </div>
+    <div class="ingredient-row">
+      <div class="ingr-origin">Japan</div>
+      <div class="ingr-name">Lion's Mane</div>
+      <div class="ingr-benefit">Cognitive clarity</div>
+    </div>
+    <div class="ingredient-row">
+      <div class="ingr-origin">Tibet</div>
+      <div class="ingr-name">Cordyceps</div>
+      <div class="ingr-benefit">Sustained energy</div>
+    </div>
+    <div class="ingredient-row">
+      <div class="ingr-origin">India</div>
+      <div class="ingr-name">Ashwagandha</div>
+      <div class="ingr-benefit">Hormonal balance</div>
+    </div>
+    <div class="ingredient-row">
+      <div class="ingr-origin">China</div>
+      <div class="ingr-name">Reishi</div>
+      <div class="ingr-benefit">Deep immunity</div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+
+<section class="section-pillars" id="pillars">
+  <div class="pillars-header reveal">
+    <div>
+      <span class="section-tag">The Formula</span>
+      <h2 class="section-title" style="font-size:clamp(36px,4vw,60px);">Four Pillars<br>of <em>Vitality</em></h2>
+    </div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:80px;font-weight:300;color:var(--ink);opacity:0.08;line-height:1;">04</div>
+  </div>
+  <div class="pillars-grid reveal" style="transition-delay:0.1s">
+    <div class="pillar-card">
+      <div class="pillar-num">01</div>
+      <h3 class="pillar-title">Mental Clarity</h3>
+      <p class="pillar-desc">Lion's mane and brahmi sharpen focus, deepen concentration, and support long-form cognitive performance.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-num">02</div>
+      <h3 class="pillar-title">Physical Energy</h3>
+      <p class="pillar-desc">Cordyceps and ginseng elevate endurance and oxygen uptake — clean, crash-free energy that lasts the day.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-num">03</div>
+      <h3 class="pillar-title">Inner Balance</h3>
+      <p class="pillar-desc">Reishi and ashwagandha regulate cortisol and gently restore the body's natural equilibrium.</p>
+    </div>
+    <div class="pillar-card">
+      <div class="pillar-num">04</div>
+      <h3 class="pillar-title">Immune Strength</h3>
+      <p class="pillar-desc">Turkey tail and elderberry build robust, lasting immunity at the cellular level — quietly, every day.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RITUAL -->
+
+<section class="section-ritual" id="ritual">
+  <div class="ritual-left reveal">
+    <span class="section-tag" style="color:rgba(212,184,122,0.7)">The Ritual</span>
+    <h2 class="ritual-title">One Bottle.<br><em>One Moment.</em><br>Every Day.</h2>
+    <p class="ritual-body">Wellness doesn't have to be complicated. ĀURA is designed to be the one thing you reach for each morning — a single, conscious act that sets the tone for everything that follows.</p>
+  </div>
+  <div class="ritual-right reveal" style="transition-delay:0.15s">
+    <div class="ritual-step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Open & Inhale</div>
+        <p class="step-desc">The aroma is the first signal. Take a moment to be present before you drink.</p>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Drink Slowly</div>
+        <p class="step-desc">Sip with intention. Each botanical works best when absorbed calmly.</p>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Feel the Shift</div>
+        <p class="step-desc">Within minutes, clarity settles. Repeat daily for compounding benefit.</p>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Make It Yours</div>
+        <p class="step-desc">Morning, midday or evening — the ritual belongs to you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+
+<section class="section-waitlist" id="waitlist">
+  <p class="hero-eyebrow reveal" style="margin-bottom:32px;">Launching 2026</p>
+  <h2 class="waitlist-title reveal">
+    Reserve<br><em>Early Access</em>
+  </h2>
+  <p class="waitlist-sub reveal" style="transition-delay:0.1s">Join the waitlist for priority access, founder pricing, and first delivery.</p>
+  <div class="waitlist-form reveal" style="transition-delay:0.2s">
+    <input type="email" class="waitlist-input" placeholder="your@email.com">
+    <button class="waitlist-btn" onclick="handleSignup(this)">Reserve</button>
+  </div>
+  <p class="waitlist-note reveal" style="transition-delay:0.25s">No commitment. No spam. Cancel anytime.</p>
+  <div class="launch-info reveal" style="transition-delay:0.3s">
+    <div class="launch-line"></div>
+    <div class="launch-text">Coming</div>
+    <div class="launch-year">2026</div>
+    <div class="launch-text">Soon</div>
+    <div class="launch-line"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">ĀURA</div>
+      <p class="footer-tagline">Ancient botanicals, modern ritual. Wellness distilled to its purest form.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Navigate</p>
+      <ul class="footer-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#about">Origins</a></li>
+        <li><a href="#pillars">Formula</a></li>
+        <li><a href="#waitlist">Early Access</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Legal</p>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Refund Policy</a></li>
+        <li><a href="#">Shipping Info</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© ĀURA 2026 — All rights reserved.</p>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    cursor.style.left=mx-3+'px'; cursor.style.top=my-3+'px';
+  });
+  (function anim() {
+    rx+=(mx-rx)*0.1; ry+=(my-ry)*0.1;
+    ring.style.left=rx-16+'px'; ring.style.top=ry-16+'px';
+    requestAnimationFrame(anim);
+  })();
+  document.querySelectorAll('a,button,input').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cursor.style.transform='scale(2.5)';ring.style.transform='scale(1.4)';});
+    el.addEventListener('mouseleave',()=>{cursor.style.transform='';ring.style.transform='';});
+  });
+
+  // Loader
+  window.addEventListener('load', () => {
+    setTimeout(()=>document.getElementById('loader').classList.add('hidden'), 2600);
+  });
+
+  // Nav scroll
+  window.addEventListener('scroll',()=>{
+    document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY>50);
+  });
+
+  // Reveal
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  // Waitlist
+  function handleSignup(btn) {
+    const inp = btn.previousElementSibling;
+    if(!inp.value||!inp.value.includes('@')){
+      inp.style.borderBottom='1px solid #b5431a';
+      setTimeout(()=>inp.style.borderBottom='',1200); return;
+    }
+    btn.textContent='Reserved ✓';
+    btn.style.background='var(--gold)';
+    inp.value=''; inp.placeholder='You\'re on the list.';
+  }
+</script>
+
+</body>
+</html>

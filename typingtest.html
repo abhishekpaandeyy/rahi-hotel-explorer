@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Typing Speed Test</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #0f172a, #020617);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background: #020617;
+        padding: 30px;
+        width: 700px;
+        border-radius: 15px;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #38bdf8;
+    }
+
+    .sentence {
+        background: #020617;
+        border: 1px solid #38bdf8;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 18px;
+        margin-bottom: 15px;
+    }
+
+    textarea {
+        width: 100%;
+        height: 100px;
+        border-radius: 10px;
+        border: none;
+        padding: 15px;
+        font-size: 16px;
+        outline: none;
+        resize: none;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 15px;
+        padding: 12px;
+        font-size: 18px;
+        background: #38bdf8;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        color: black;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #0ea5e9;
+    }
+
+    .results {
+        margin-top: 20px;
+        background: #020617;
+        border-radius: 10px;
+        padding: 15px;
+        display: none;
+    }
+
+    .results p {
+        font-size: 18px;
+        margin: 8px 0;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>⌨️ Typing Speed Test</h1>
+
+    <div class="sentence" id="sentence"></div>
+
+    <textarea id="input" placeholder="Start typing here..."></textarea>
+
+    <button onclick="submitTest()">Submit</button>
+
+    <div class="results" id="results">
+        <p>⏱ Time: <span id="time"></span> seconds</p>
+        <p>🎯 Accuracy: <span id="accuracy"></span>%</p>
+        <p>🚀 Speed: <span id="wpm"></span> WPM</p>
+    </div>
+</div>
+
+<script>
+    const sentences = [
+        "The quick brown fox jumps over the lazy dog.",
+        "She sells seashells by the seashore.",
+        "How much wood would a woodchuck chuck if a woodchuck could chuck wood?",
+        "I scream, you scream, we all scream for ice cream.",
+        "To be or not to be, that is the question."
+    ];
+
+    let startTime;
+    const sentenceEl = document.getElementById("sentence");
+    const inputEl = document.getElementById("input");
+
+    function loadSentence() {
+        const randomSentence = sentences[Math.floor(Math.random() * sentences.length)];
+        sentenceEl.textContent = randomSentence;
+        inputEl.value = "";
+        startTime = Date.now();
+    }
+
+    function calculateAccuracy(original, userInput) {
+        let correct = 0;
+        for (let i = 0; i < userInput.length; i++) {
+            if (userInput[i] === original[i]) {
+                correct++;
+            }
+        }
+        return (correct / original.length) * 100;
+    }
+
+    function submitTest() {
+        const endTime = Date.now();
+        const timeTaken = (endTime - startTime) / 1000;
+
+        const original = sentenceEl.textContent;
+        const userInput = inputEl.value;
+
+        const accuracy = calculateAccuracy(original, userInput);
+        const wordCount = userInput.trim().split(/\s+/).length;
+        const wpm = (wordCount / timeTaken) * 60;
+
+        document.getElementById("time").textContent = timeTaken.toFixed(2);
+        document.getElementById("accuracy").textContent = accuracy.toFixed(2);
+        document.getElementById("wpm").textContent = wpm.toFixed(2);
+
+        document.getElementById("results").style.display = "block";
+    }
+
+    loadSentence();
+</script>
+
+</body>
+</html>
